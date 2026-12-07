@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Baloo 2 Variable", "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-wave: waveOut 1.4s ease-in-out infinite;
+  --animate-forward: chinForward 1.4s ease-in-out infinite;
+  --animate-circle: circleChest 1.6s linear infinite;
+  --animate-nod: nodFist 1.1s ease-in-out infinite;
+  --animate-tap: tapBeak 0.9s ease-in-out infinite;
+  --animate-lift: liftUp 1.4s ease-in-out infinite;
+  --animate-gentle: gentlePulse 1.6s ease-in-out infinite;
+  --animate-float: floaty 5s ease-in-out infinite;
+  --animate-pop: popIn 0.18s ease-out;
+  --animate-rise: riseIn 0.3s ease-out;
+
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes waveOut {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(8px, -4px) rotate(10deg);
+    }
+  }
+
+  @keyframes chinForward {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(10px, 8px) rotate(12deg);
+    }
+  }
+
+  @keyframes circleChest {
+    0% {
+      transform: translate(0, 0);
+    }
+    25% {
+      transform: translate(6px, -4px);
+    }
+    50% {
+      transform: translate(0, -8px);
+    }
+    75% {
+      transform: translate(-6px, -4px);
+    }
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes nodFist {
+    0%,
+    100% {
+      transform: translateY(-2px);
+    }
+    50% {
+      transform: translateY(9px);
+    }
+  }
+
+  @keyframes tapBeak {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(0.93) translateY(2px);
+    }
+  }
+
+  @keyframes liftUp {
+    0%,
+    100% {
+      transform: translateY(4px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes gentlePulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+html {
+  /* Base type bumped +2px from the browser default (16px → 18px), in % so user zoom settings still win. */
+  font-size: 112.5%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #1f2937;
+  background-color: #faf7f2;
+  background-image:
+    radial-gradient(55rem 38rem at 88% -8%, rgb(13 148 136 / 0.1), transparent 60%),
+    radial-gradient(45rem 34rem at -8% 32%, rgb(251 191 36 / 0.12), transparent 58%),
+    radial-gradient(40rem 30rem at 50% 110%, rgb(244 114 182 / 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
