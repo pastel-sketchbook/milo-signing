@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Lightbulb } from 'lucide-react'
+import { useState } from 'react'
 import type { Sign, SignCategory } from '../data/signs'
 import { MiloSigner } from './MiloSigner'
 
@@ -18,8 +19,12 @@ interface SignCardProps {
 }
 
 export function SignCard({ sign, learned, animated, onToggleLearned, onOpen }: SignCardProps) {
+  const [hovered, setHovered] = useState(false)
+
   return (
     <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={`group flex flex-col justify-between rounded-[1.75rem] border bg-white/90 p-5 shadow-sm backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
         learned ? 'border-teal-300 ring-2 ring-teal-100' : 'border-stone-200/70'
       }`}
@@ -49,11 +54,13 @@ export function SignCard({ sign, learned, animated, onToggleLearned, onOpen }: S
         <button
           type="button"
           onClick={() => onOpen(sign)}
+          onFocus={() => setHovered(true)}
+          onBlur={() => setHovered(false)}
           aria-label={`Open details for ${sign.word}`}
           className="mb-4 flex h-48 w-full cursor-pointer items-center justify-center rounded-2xl border border-amber-100/80 bg-gradient-to-br from-amber-50 via-orange-50/70 to-amber-50 p-2 transition group-hover:border-amber-200 hover:from-amber-100/80"
         >
           <div className="h-44 w-44 transition-transform duration-200 group-hover:scale-[1.03]">
-            <MiloSigner figure={sign.id} animated={animated} />
+            <MiloSigner figure={sign.id} animated={animated || hovered} />
           </div>
         </button>
 

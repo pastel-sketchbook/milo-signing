@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react'
 import type { Letter } from '../data/alphabet'
-import { type FingerState, type HandPose, LETTER_POSES, type ThumbState } from '../lib/figures'
+import { type FingerState, getLetterMotion, type HandPose, LETTER_POSES, type ThumbState } from '../lib/figures'
 
 const SKIN = '#FDBA74'
 const OUTLINE = '#9A3412'
@@ -50,12 +51,12 @@ function fingerPath(index: number, state: FingerState, pose: HandPose): string {
   return `M ${x} 65 L ${x} 57`
 }
 
-function MotionTrace({ kind }: { kind: 'j' | 'z' }) {
+export function LetterMotionTrace({ kind, animated }: { kind: 'j' | 'z'; animated: boolean }) {
   const path = kind === 'j' ? 'M 82 28 C 102 44 102 96 74 102 Q 54 106 46 92' : 'M 18 8 L 100 8 L 22 44 L 102 44'
   const head = kind === 'j' ? 'M 54 96 L 46 92 L 52 84' : 'M 94 38 L 102 44 L 94 50'
 
   return (
-    <g opacity="0.7">
+    <g opacity={animated ? '0.85' : '0.7'}>
       <path d={path} stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path
         d={path}
@@ -64,6 +65,7 @@ function MotionTrace({ kind }: { kind: 'j' | 'z' }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeDasharray="6 6"
+        className={animated ? 'animate-dash-flow motion-reduce:animate-none' : undefined}
         fill="none"
       />
       <path d={head} stroke="#FFFFFF" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -75,6 +77,7 @@ function MotionTrace({ kind }: { kind: 'j' | 'z' }) {
 interface LetterHandProps {
   letter: Letter
   animated?: boolean
+  slow?: boolean
   className?: string
 }
 
@@ -83,43 +86,74 @@ export function LetterHandArt({
   letter,
   animated = false,
   wrist = true,
-}: Omit<LetterHandProps, 'className'> & { wrist?: boolean }) {
+  rigged = false,
+  showTrace = true,
+  stepKey,
+}: Omit<LetterHandProps, 'className' | 'slow'> & {
+  wrist?: boolean
+  rigged?: boolean
+  showTrace?: boolean
+  stepKey?: string | number
+}) {
   const pose = LETTER_POSES[letter]
+  const motion = getLetterMotion(letter)
   const fingers = DRAW_ORDER.map((index) => ({ index, d: fingerPath(index, pose.fingers[index], pose) }))
+
+  const motionClass =
+    !animated || rigged
+      ? ''
+      : motion === 'traceJ'
+        ? 'animate-trace-j'
+        : motion === 'traceZ'
+          ? 'animate-trace-z'
+          : 'animate-letter-idle'
 
   return (
     <g transform={pose.rotate ? `rotate(${pose.rotate} 60 60)` : undefined}>
       <g
-        className={animated ? 'animate-gentle motion-reduce:animate-none' : undefined}
-        style={animated ? { transformOrigin: '60px 60px' } : undefined}
+        key={animated ? (stepKey ?? letter) : 'static'}
+        className={animated ? 'animate-letter-present motion-reduce:animate-none' : undefined}
+        style={animated ? { transformBox: 'fill-box', transformOrigin: '50% 65%' } : undefined}
       >
-        {wrist && <rect x="46" y="96" width="28" height="20" rx="8" fill={SKIN} stroke={OUTLINE} strokeWidth="2.5" />}
+        <g
+          className={motionClass ? `${motionClass} motion-reduce:animate-none` : undefined}
+          style={motionClass ? { transformBox: 'fill-box', transformOrigin: '50% 60%' } : undefined}
+        >
+          {wrist && <rect x="46" y="96" width="28" height="20" rx="8" fill={SKIN} stroke={OUTLINE} strokeWidth="2.5" />}
 
-        {fingers.map(({ index, d }) => (
-          <path key={`outline-${index}`} d={d} stroke={OUTLINE} strokeWidth="10.5" strokeLinecap="round" fill="none" />
-        ))}
-        {fingers.map(({ index, d }) => (
-          <path key={`fill-${index}`} d={d} stroke={SKIN} strokeWidth="7.5" strokeLinecap="round" fill="none" />
-        ))}
+          {fingers.map(({ index, d }) => (
+            <path
+              key={`outline-${index}`}
+              d={d}
+              stroke={OUTLINE}
+              strokeWidth="10.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+          ))}
+          {fingers.map(({ index, d }) => (
+            <path key={`fill-${index}`} d={d} stroke={SKIN} strokeWidth="7.5" strokeLinecap="round" fill="none" />
+          ))}
 
-        <rect x="34" y="62" width="52" height="42" rx="14" fill={SKIN} stroke={OUTLINE} strokeWidth="2.5" />
+          <rect x="34" y="62" width="52" height="42" rx="14" fill={SKIN} stroke={OUTLINE} strokeWidth="2.5" />
 
-        <path
-          d={THUMB_PATH[pose.thumb]}
-          stroke={OUTLINE}
-          strokeWidth={THUMB_WIDTH[pose.thumb][1]}
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          d={THUMB_PATH[pose.thumb]}
-          stroke={SKIN}
-          strokeWidth={THUMB_WIDTH[pose.thumb][0]}
-          strokeLinecap="round"
-          fill="none"
-        />
+          <path
+            d={THUMB_PATH[pose.thumb]}
+            stroke={OUTLINE}
+            strokeWidth={THUMB_WIDTH[pose.thumb][1]}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d={THUMB_PATH[pose.thumb]}
+            stroke={SKIN}
+            strokeWidth={THUMB_WIDTH[pose.thumb][0]}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
       </g>
-      {pose.arrow && <MotionTrace kind={pose.arrow} />}
+      {showTrace && pose.arrow && <LetterMotionTrace kind={pose.arrow} animated={animated} />}
     </g>
   )
 }
@@ -128,9 +162,14 @@ export function LetterHandArt({
  * Parametric fingerspelling hand: every letter is drawn from its own pose in
  * LETTER_POSES, so the picture, the letter card, and the description agree.
  */
-export function LetterHand({ letter, animated = false, className = 'h-full w-full' }: LetterHandProps) {
+export function LetterHand({ letter, animated = false, slow = false, className = 'h-full w-full' }: LetterHandProps) {
   return (
-    <svg viewBox="0 0 120 120" className={`${className} overflow-visible`} aria-hidden="true">
+    <svg
+      viewBox="0 0 120 120"
+      className={`${className} overflow-visible`}
+      style={slow ? ({ '--sign-speed': '1.8' } as CSSProperties) : undefined}
+      aria-hidden="true"
+    >
       <LetterHandArt letter={letter} animated={animated} />
     </svg>
   )

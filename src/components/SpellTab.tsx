@@ -5,8 +5,8 @@ import { MAX_FINGERSPELL_LENGTH, toLetters } from '../lib/fingerspell'
 import { LetterHand } from './LetterHand'
 import { MiloSigner } from './MiloSigner'
 
-const SLOW_INTERVAL_MS = 1400
-const NORMAL_INTERVAL_MS = 800
+const SLOW_INTERVAL_MS = 1600
+const NORMAL_INTERVAL_MS = 950
 
 export function SpellTab() {
   const [text, setText] = useState('MILO')
@@ -97,7 +97,7 @@ export function SpellTab() {
             <div className="mt-2 flex flex-1 flex-col items-center justify-center gap-1.5 text-center">
               <div className="h-64 w-64 sm:h-80 sm:w-80">
                 {activeLetter ? (
-                  <MiloSigner letter={activeLetter} animated />
+                  <MiloSigner letter={activeLetter} stepKey={safeIndex} animated slow={slow} />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
                     <span className="font-display text-6xl font-black text-stone-300">?</span>
@@ -159,7 +159,7 @@ export function SpellTab() {
                     >
                       <span className="mx-auto mb-2 flex h-24 w-24 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-stone-200/80">
                         <span className="h-20 w-20">
-                          <LetterHand letter={letter} animated={active} />
+                          <LetterHand letter={letter} animated={active} slow={slow} />
                         </span>
                       </span>
                       <span className="block font-display text-xl font-black">{letter}</span>
@@ -214,7 +214,7 @@ export function SpellTab() {
               className="rounded-xl border border-stone-200/80 bg-stone-50/70 px-1.5 py-2 text-center"
             >
               <div className="mx-auto h-11 w-11">
-                <LetterHand letter={letter} />
+                <LetterHand letter={letter} animated={showAlphabet && (letter === 'J' || letter === 'Z')} />
               </div>
               <div className="mt-0.5 font-display text-sm font-black text-stone-900">{letter}</div>
               <div className="truncate text-xs font-medium text-stone-600">{ALPHABET[letter].example}</div>

@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'bun:test'
 import { ALPHABET, LETTERS } from '../data/alphabet'
 import { SIGNS } from '../data/signs'
-import { FIGURE_MOTION, FIGURE_SHAPE, LETTER_POSES } from './figures'
+import { FIGURE_MOTION, FIGURE_SHAPE, getLetterMotion, LETTER_POSES, SIGN_STAGE } from './figures'
 
 const FINGER_STATES = new Set(['up', 'down', 'half', 'hook'])
 const THUMB_STATES = new Set(['side', 'out', 'across', 'front', 'between', 'under'])
 
 describe('figures', () => {
-  it('assigns a handshape and motion to every sign', () => {
+  it('assigns a handshape, motion, and stage cue to every sign', () => {
     for (const sign of SIGNS) {
       expect(FIGURE_SHAPE[sign.id]).toBeDefined()
       expect(FIGURE_MOTION[sign.id]).toBeDefined()
+      expect(SIGN_STAGE[sign.id]).toBeDefined()
     }
+    expect(FIGURE_MOTION.hello).toBe('salute')
+    expect(FIGURE_MOTION.goodbye).toBe('wave')
+    expect(FIGURE_MOTION.no).toBe('beakTap')
+    expect(FIGURE_MOTION.more).toBe('twoHandTap')
+    expect(SIGN_STAGE.yes.head).toBe('nod')
+    expect(SIGN_STAGE.no.head).toBe('shake')
   })
 
   it('defines exactly one pose per letter', () => {
@@ -48,6 +55,9 @@ describe('figures', () => {
     expect(moving).toEqual(['J', 'Z'])
     expect(LETTER_POSES.J.arrow).toBe('j')
     expect(LETTER_POSES.Z.arrow).toBe('z')
+    expect(getLetterMotion('J')).toBe('traceJ')
+    expect(getLetterMotion('Z')).toBe('traceZ')
+    expect(getLetterMotion('A')).toBe('gentle')
   })
 
   it('rotates the sideways and downward letters', () => {

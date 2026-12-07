@@ -1,5 +1,5 @@
-import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { Gauge, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { Sign } from '../data/signs'
 import { Milo } from './Milo'
 import { MiloSigner } from './MiloSigner'
@@ -12,6 +12,8 @@ interface SignModalProps {
 }
 
 export function SignModal({ sign, learned, onToggleLearned, onClose }: SignModalProps) {
+  const [slow, setSlow] = useState(false)
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -57,8 +59,21 @@ export function SignModal({ sign, learned, onToggleLearned, onClose }: SignModal
 
         <div className="relative mb-4 flex h-56 items-center justify-center rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 via-orange-50/60 to-amber-50 p-3">
           <div className="h-52 w-52">
-            <MiloSigner figure={sign.id} animated />
+            <MiloSigner figure={sign.id} animated slow={slow} />
           </div>
+          <button
+            type="button"
+            onClick={() => setSlow((value) => !value)}
+            aria-pressed={slow}
+            className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold transition ${
+              slow
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'bg-white/90 text-stone-700 ring-1 ring-stone-200/80 hover:bg-white'
+            }`}
+          >
+            <Gauge className="h-3.5 w-3.5" />
+            {slow ? 'Slow Motion' : 'Normal Speed'}
+          </button>
         </div>
 
         <div className="relative space-y-2.5 text-sm text-stone-700">
